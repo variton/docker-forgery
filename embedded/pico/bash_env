@@ -1,0 +1,18 @@
+export LAB=/home/$INAME
+export PICO_SDK_PATH=/opt/pico-sdk
+export PICO_SDK_EXTRA_PATH=/opt/pico-extras
+export PICO_PLAYGROUND_PATH=/opt/pico-playground
+
+
+path_add() {
+  case ":$PATH:" in
+    *":$1:"*) ;; # already there
+    *) PATH="$1:$PATH" ;;
+  esac
+}
+
+path_add /root/.local/bin
+path_add "$LAB"
+export PATH
+
+export LD_LIBRARY_PATH=/usr/local/lib
