@@ -13,6 +13,7 @@ RUN apt-get update \
         curl \
         gcc-arm-none-eabi \
         gdb-multiarch \
+        usbutils \
         git \
         libftdi1-2 \
         libhidapi-hidraw0 \
