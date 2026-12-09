@@ -1,0 +1,35 @@
+name: Continuous Integration
+
+on:
+  push:
+    branches-ignore:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  check-branch-name:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Branch name verification
+        env:
+          BRANCH_NAME: ${{ github.ref_name }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+
+        run: |
+          PATTERN='^DFY-([1-9]|[1-9][0-9])-[A-Z]{3}-[A-Z]{3}$'
+          echo "Branche : $BRANCH_NAME"
+          if [[ ! "$BRANCH_NAME" =~ $PATTERN ]]; then
+            echo "::error::branch name '$BRANCH_NAME' must contain 'DFY'."
+            gh api --method DELETE "repos/$REPO/git/refs/heads/$BRANCH_NAME"
+            curl -sf -X POST -H 'Content-type: application/json' \
+              --data "{\"text\":\"Branch '$BRANCH_NAME' deleted : name must contain DFY.\"}" \
+              "$SLACK_WEBHOOK_URL"
+            exit 1
+          fi
+          echo "Valid branch name"
+
+
